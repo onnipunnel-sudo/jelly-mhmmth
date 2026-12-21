@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MHMMTH — Jelly</title><meta property="og:title" content="MHMMTH Jelly"><meta property="og:description" content="Slice the jelly letters"><meta name="theme-color" content="#FFF6E7">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(120% 90% at 30% 20%,#FFFDF6,#FFF6E7 55%,#FFEFD9);font-family:ui-rounded,"Arial Rounded MT Bold","Helvetica Rounded",system-ui,sans-serif;cursor:none;touch-action:none;user-select:none}
+#stage{height:100dvh;display:flex;align-items:center;justify-content:center;padding:4vw}
+#word{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:min(94vw,1400px)}
+.letter{position:relative;width:15.5vw;height:19vw;max-width:230px;max-height:280px;min-width:90px;min-height:110px;animation:breathe 3.4s ease-in-out infinite;filter:drop-shadow(0 22px 18px var(--shadow))}
+.letter:nth-child(2n){animation-delay:-1.2s}.letter:nth-child(3n){animation-delay:-2s}
+@keyframes breathe{0%,100%{transform:translateY(0) rotate(var(--rot)) scale(1)}50%{transform:translateY(-8px) rotate(var(--rot)) scale(1.015,.985)}}
+.half{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(17vw,250px);font-weight:900;line-height:1;letter-spacing:-.04em;
+background:
+ radial-gradient(circle at 28% 22%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,.25) 12%,transparent 30%),
+ radial-gradient(circle at 68% 78%,rgba(255,255,255,.35) 0 3%,transparent 10%),
+ radial-gradient(circle at 45% 55%,var(--light),var(--c) 55%,var(--dark));
+-webkit-background-clip:text;background-clip:text;color:transparent;
+-webkit-text-stroke:3px color-mix(in srgb,var(--c) 65%,white);
+text-shadow:none;transition:transform .65s cubic-bezier(.2,1.6,.3,1);will-change:transform,clip-path}
+.half::after{content:attr(data-l);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:transparent;
+background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 62% 62%,rgba(255,255,255,.7) 0 2px,transparent 3px),radial-gradient(circle at 52% 40%,rgba(0,0,0,.18) 0 2px,transparent 3px),radial-gradient(circle at 72% 35%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px);
+-webkit-background-clip:text;background-clip:text;pointer-events:none}
+.letter.wob{animation:wob .7s cubic-bezier(.2,1.8,.3,1)}
+@keyframes wob{0%{transform:rotate(var(--rot)) scale(1)}30%{transform:rotate(var(--rot)) scale(1.08,.9)}55%{transform:rotate(var(--rot)) scale(.94,1.07)}75%{transform:rotate(var(--rot)) scale(1.03,.97)}100%{transform:rotate(var(--rot)) scale(1)}}
+.drop{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,transparent 40%),var(--c);opacity:.75;box-shadow:0 6px 10px rgba(0,0,0,.12)}
+#fx{position:fixed;inset:0;pointer-events:none}
+#knife{position:fixed;left:0;top:0;width:110px;height:110px;pointer-events:none;z-index:9;filter:drop-shadow(4px 8px 8px rgba(0,0,0,.25));transform-origin:8px 8px}
+@media(max-width:640px){#word{width:96vw}.letter{width:31vw;height:38vw}.half{font-size:34vw}#knife{width:84px;height:84px}}
+@media(prefers-reduced-motion:reduce){.letter{animation:none}}
+</style></head><body>
+<div id="stage"><div id="word" aria-label="MHMMTH"></div></div><canvas id="fx"></canvas>
+<svg id="knife" viewBox="0 0 120 120"><defs><linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfd6dd"/><stop offset="1" stop-color="#8d979f"/></linearGradient></defs>
+<path d="M8 8 L72 52 Q58 66 44 62 L14 22 Z" fill="url(#blade)" stroke="#eef3f6"/>
+<path d="M12 14 L66 50" stroke="#fff" stroke-width="2" opacity=".8"/>
+<rect x="62" y="52" width="48" height="15" rx="7" transform="rotate(42 62 52)" fill="#c8102e"/>
+<circle cx="78" cy="72" r="3" fill="#f4c542"/><circle cx="94" cy="88" r="3" fill="#f4c542"/></svg>
+<script>
+const L=[["M","#FF1F38","#ff8fa0","#b3001b","rgba(255,31,56,.35)",-4],["H","#FF8B05","#ffc46b","#c85e00","rgba(255,139,5,.35)",3],["M","#FFBE05","#ffe27a","#c98f00","rgba(255,190,5,.35)",-2],["M","#34D820","#9bf58a","#1d8f10","rgba(52,216,32,.32)",4],["T","#FF2086","#ff8fc0","#b30057","rgba(255,32,134,.35)",-3],["H","#8934EF","#c39bff","#5716a8","rgba(137,52,239,.35)",2]];
+const word=document.getElementById('word'),letters=[];
+L.forEach(([ch,c,light,dark,shadow,rot],i)=>{
+ const el=document.createElement('div');el.className='letter';
+ el.style.cssText=`--c:${c};--light:${light};--dark:${dark};--shadow:${shadow};--rot:${rot}deg`;
+ el.innerHTML=`<span class="half" data-l="${ch}">${ch}</span><span class="half" data-l="${ch}">${ch}</span>`;
+ word.appendChild(el);letters.push({el,halves:[...el.children],c,i,busy:false});
+ // droplets
+ const d=document.createElement('i');d.className='drop';const s=8+Math.random()*14;
+ d.style.cssText=`--c:${c};width:${s}px;height:${s*.8}px;left:${Math.random()*90}%;bottom:-4%`;el.appendChild(d);
+});
+const knife=document.getElementById('knife');let down=false,last=null,muted=false,actx=null;
+function moveKnife(x,y,press){knife.style.transform=`translate(${x-8}px,${y-8}px) rotate(${press?-8:0}deg)`}
+moveKnife(innerWidth*.7,innerHeight*.35,false);
+// audio synth
+function audio(){if(!actx)actx=new (AudioContext||webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function sound(i,pan,rejoin){
+ if(muted)return;const ac=audio(),t=ac.currentTime,out=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;
+ out.gain.value=.5; if(p){p.pan.value=pan;p.connect(ac.destination);out.connect(p)}else out.connect(ac.destination);
+ const base=[520,430,760,880,620,340][i]*(rejoin?.7:1)*(0.94+Math.random()*.12);
+ const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+ o.type=i%2?'sine':'triangle';o.frequency.setValueAtTime(base,t);
+ o.frequency.exponentialRampToValueAtTime(base*(rejoin?1.5:.45),t+.22);
+ f.type='lowpass';f.frequency.value=900+i*220;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.34);
+ o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+.36);
+ // wet noise
+ const len=ac.sampleRate*.16,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+ for(let n=0;n<len;n++)d[n]=(Math.random()*2-1)*(1-n/len);
+ const src=ac.createBufferSource();src.buffer=buf;const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=700+i*260;nf.Q.value=1.2;
+ const ng=ac.createGain();ng.gain.setValueAtTime(.28,t);ng.gain.exponentialRampToValueAtTime(.001,t+.16);
+ src.connect(nf).connect(ng).connect(out);src.start(t);
+}
+// particles
+const cv=document.getElementById('fx'),ctx=cv.getContext('2d');let parts=[];
+function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}resize();addEventListener('resize',resize);
+function burst(x,y,c){for(let i=0;i<16;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:-Math.random()*5-1,r:2+Math.random()*5,c,life:1})}
+(function loop(){ctx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life>0);
+ parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.life-=.025;ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});
+ requestAnimationFrame(loop)})();
+// slicing: clip halves by half-planes of cut line
+function clipPoly(angle,off,side){
+ // line through center dir (cos,sin), normal n; keep side* (n·p - off) <=0 in % coords centered 50,50
+ const nx=-Math.sin(angle),ny=Math.cos(angle),pts=[];
+ const corners=[[-60,-60],[160,-60],[160,160],[-60,160]];
+ // Sutherland–Hodgman against half-plane
+ let poly=corners;
+ const val=p=>side*(nx*(p[0]-50)+ny*(p[1]-50)-off);
+ const out=[];
+ for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],va=val(a),vb=val(b);
+  if(va<=0)out.push(a);
+  if((va<0)!==(vb<0)){const t=va/(va-vb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
+ return `polygon(${out.map(p=>p[0]+'% '+p[1]+'%').join(',')})`;
+}
+function slice(Lt,angle,off,x,y){
+ if(Lt.busy)return;Lt.busy=true;
+ const nx=-Math.sin(angle),ny=Math.cos(angle),sep=26;
+ Lt.halves[0].style.clipPath=clipPoly(angle,off,1);
+ Lt.halves[1].style.clipPath=clipPoly(angle,off,-1);
+ Lt.halves[0].style.transform=`translate(${-nx*sep}px,${-ny*sep}px) rotate(${-6}deg)`;
+ Lt.halves[1].style.transform=`translate(${nx*sep}px,${ny*sep}px) rotate(${6}deg)`;
+ Lt.el.classList.remove('wob');void Lt.el.offsetWidth;Lt.el.classList.add('wob');
+ const r=Lt.el.getBoundingClientRect();sound(Lt.i,((r.left+r.width/2)/innerWidth)*1.4-.7,false);burst(x,y,Lt.c);
+ setTimeout(()=>{Lt.halves.forEach(h=>h.style.transform='');sound(Lt.i,((r.left+r.width/2)/innerWidth)*1.4-.7,true)},1900);
+ setTimeout(()=>{Lt.halves.forEach(h=>h.style.clipPath='');Lt.busy=false},2650);
+}
+function segHit(x1,y1,x2,y2){
+ const angle=Math.atan2(y2-y1,x2-x1);
+ letters.forEach(Lt=>{const r=Lt.el.getBoundingClientRect();
+  // sample segment
+  for(let t=0;t<=1;t+=.08){const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;
+   if(x>r.left+8&&x<r.right-8&&y>r.top+8&&y<r.bottom-8){
+    const nx=-Math.sin(angle),ny=Math.cos(angle);
+    let off=((x-(r.left+r.width/2))*nx+(y-(r.top+r.height/2))*ny)/r.width*100;
+    off=Math.max(-28,Math.min(28,off));slice(Lt,angle,off,x,y);break}}});
+}
+addEventListener('pointerdown',e=>{down=true;last=[e.clientX,e.clientY];audio();moveKnife(e.clientX,e.clientY,true);
+ // tap = quick diagonal cut
+ segHit(e.clientX-40,e.clientY-30,e.clientX+40,e.clientY+30)});
+addEventListener('pointermove',e=>{moveKnife(e.clientX,e.clientY,down);
+ if(down&&last){segHit(last[0],last[1],e.clientX,e.clientY);last=[e.clientX,e.clientY]}});
+addEventListener('pointerup',e=>{down=false;last=null;moveKnife(e.clientX,e.clientY,false)});
+addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()==='m')muted=!muted;
+ if(e.key==='Enter'||e.key===' '){letters.forEach((Lt,i)=>setTimeout(()=>{const r=Lt.el.getBoundingClientRect();slice(Lt,-.5,0,r.left+r.width/2,r.top+r.height/2)},i*110))}});
+</script></body></html>
